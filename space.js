@@ -29,7 +29,7 @@ function resize(){
   canvas.width=width;canvas.height=height;
   if(!initialized){rocks=presets.map(([x,y,r,dx,dy],i)=>({x:x*width,y:y*height,r:desktop?r:r*.7,dx,dy,angle:i*.95}));player.x=width*.69;player.y=height*.13;initialized=true;}
   else{rocks.forEach(r=>{r.x*=width/oldW;r.y*=height/oldH;});player.x*=width/oldW;player.y*=height/oldH;}
-  draw();
+  if(hero.classList.contains("flying"))fit();else draw();
 }
 function wireframe(ctx,model,x,y,angle,scale,color,alpha=1){
   const c=Math.cos(angle),s=Math.sin(angle);
@@ -50,7 +50,7 @@ function draw(){
 }
 function update(t){
  if(!last)last=t;const dt=Math.min((t-last)/1000,.045);last=t;
- if(!paused&&!document.hidden&&!game.open){
+ if(!paused&&!document.hidden&&game.hidden){
   for(const a of rocks){a.x=wrap(a.x+a.dx*dt,width);a.y=wrap(a.y+a.dy*dt,height);a.angle+=.5*dt;}
   player.angle+=.26*dt;player.dx=9+Math.sin(t*.0008)*4;player.dy=3+Math.cos(t*.0007)*2;
   player.x=wrap(player.x+player.dx*dt,width);player.y=wrap(player.y+player.dy*dt,height);
@@ -64,9 +64,9 @@ new ResizeObserver(resize).observe(hero);
 resize();
 setPause(paused);
 requestAnimationFrame(update);
-// Play mode has its own canvas so closing it restores the ambient scene exactly.
+// Keep ambient positions and pause preference separate from the playable simulation.
 const game=document.querySelector('#arcade');
-const field=game.querySelector('#playfield'), pen=field.getContext('2d');
+const field=canvas, pen=ctx;
 const pauseGame=game.querySelector('#game-pause');
 const inputs=new Map();
 const storageKey='portfolio.asteroids.best';
@@ -75,9 +75,9 @@ try { best=Number(localStorage.getItem(storageKey))||0; } catch {}
 let ship,targets=[],shots=[],score,lives,level,mode,shield,cooldown;
 let w=1,h=1,previous=0;
 function fit(){
-  if(!game.open)return;
+  if(game.hidden)return;
   const box=field.getBoundingClientRect();
-  const scale=Math.max(1,Math.min(box.width,box.height)/155);
+  const scale=2;
   const x=Math.max(1,Math.round(box.width/scale)),y=Math.max(1,Math.round(box.height/scale));
   if(ship)for(const obj of [ship,...targets,...shots]){
     obj.x*=x/w; obj.y*=y/h;
@@ -115,11 +115,11 @@ function spawn(){
 function wave(){
   spawn();
   shield=0;
-  // Scale the original opening positions from the 165 x 140 field.
+  // Keep the second rock in firing range on wide screens.
   if(level===1){
     targets=[
       {x:w*20/165,y:h*20/140,dx:8,dy:-6,r:16,angle:0},
-      {x:w*100/165,y:h*20/140,dx:-5,dy:3,r:16,angle:0}
+      {x:w/2+Math.min(18,w*17.5/165),y:h*20/140,dx:-5,dy:3,r:16,angle:0}
     ];
     hud();
     return;
@@ -162,10 +162,10 @@ function hit(obj,rock){
   const x=wrap(rock.x-obj.x+w/2,w)-w/2;
   const y=wrap(rock.y-obj.y+h/2,h)-h/2;
   const isShip=obj===ship;
-  if(Math.hypot(x,y)>rock.r*1.2+(isShip?6:1))return false;
+  if(Math.hypot(x,y)>rock.r*1.2+(isShip?10:1))return false;
   const polygon=vertices(asteroidModel,x,y,rock.angle||0,rock.r);
   if(inside([0,0],polygon))return true;
-  const hull=isShip?vertices(shipModel,0,0,ship.angle,1):[[0,0]];
+  const hull=isShip?vertices(shipModel,0,0,ship.angle,1.8):[[0,0]];
   // Check rock vertices as well as ship vertices
   // against the hull for grazing contact along a wing.
   if(isShip&&hull.some(p=>inside(p,polygon)))return true;
@@ -183,7 +183,7 @@ function hit(obj,rock){
 function fire(){
   if(cooldown>0||mode!=='playing')return;
   const x=Math.sin(ship.angle),y=-Math.cos(ship.angle);
-  shots.push({x:wrap(ship.x+5*x,w),y:wrap(ship.y+5*y,h),dx:ship.dx+80*x,dy:ship.dy+80*y,life:2.6});
+  shots.push({x:wrap(ship.x+9*x,w),y:wrap(ship.y+9*y,h),dx:ship.dx+180*x,dy:ship.dy+180*y,life:4});
   cooldown=.19;
 }
 function destroy(index){
@@ -202,7 +202,7 @@ function step(dt){
   const thrust=(held.has('up')-held.has('down'))*30*dt;
   ship.dx+=Math.sin(ship.angle)*thrust;
   ship.dy-=Math.cos(ship.angle)*thrust;
-  const speed=Math.max(1,Math.hypot(ship.dx,ship.dy)/65);
+  const speed=Math.max(1,Math.hypot(ship.dx,ship.dy)/150);
   ship.dx/=speed;ship.dy/=speed;
   move(ship,dt);
   shield=Math.max(0,shield-dt);
@@ -240,10 +240,10 @@ function paint(){
   for(const r of targets)outline(r,asteroidModel,r.r,'#00ffff');
   pen.fillStyle='white';
   for(const b of shots)pen.fillRect(Math.floor(b.x),Math.floor(b.y),1,1);
-  if(!shield||Math.floor(shield*8)%2===0||mode!=='playing')outline(ship,shipModel,1,'white');
+  if(!shield||Math.floor(shield*8)%2===0||mode!=='playing')outline(ship,shipModel,1.8,'white');
 }
 function tick(now){
-  if(!game.open)return;
+  if(game.hidden)return;
   let remaining=Math.min(.06,(now-previous)/1000);
   previous=now;
   while(remaining>0&&mode==='playing'){
@@ -255,20 +255,29 @@ function tick(now){
 }
 let frame;
 flyBtn.addEventListener('click',()=>{
-  game.showModal();fit();restart();
+  game.hidden=false;
+  hero.classList.add('flying');
+  hero.querySelector('.home-shell').inert=true;
+  const bounds=game.getBoundingClientRect();
+  if(bounds.bottom>innerHeight||bounds.top<0)game.scrollIntoView({block:'end',behavior:'instant'});
+  fit();restart();
+  pauseGame.focus({preventScroll:true});
   previous=performance.now();
   frame=requestAnimationFrame(tick);
 });
 function exit(){
-  inputs.clear();cancelAnimationFrame(frame);game.close();
+  inputs.clear();cancelAnimationFrame(frame);game.hidden=true;
+  hero.classList.remove('flying');
+  hero.querySelector('.home-shell').inert=false;
+  resize();
   flyBtn.focus({preventScroll:true});
 }
-game.addEventListener('cancel',e=>{e.preventDefault();exit();});
+
 game.querySelector('#game-exit').onclick=exit;
 game.querySelector('#game-reset').onclick=restart;
 pauseGame.onclick=()=>state(mode==='paused'?'playing':'paused');
 function suspend(){
-  if(game.open&&mode==='playing')state('paused');
+  if(!game.hidden&&mode==='playing')state('paused');
 }
 window.addEventListener('blur',suspend);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
@@ -280,7 +289,7 @@ function press(id,action){
   if(action==='fire')fire();
 }
 window.addEventListener('keydown',e=>{
-  if(!game.open||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(game.hidden||e.ctrlKey||e.metaKey||e.altKey)return;
   const key=e.code;
   if(!controls[key]&&!['KeyP','KeyR','Escape'].includes(key))return;
   e.preventDefault();
