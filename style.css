@@ -41,9 +41,7 @@ a:hover{color:var(--cyan)}
 .space-controls button:hover,.space-controls button:focus-visible{color:var(--cyan)}
 .flight-hint{color:#eee}
 .touch-controls{display:none}
-.home.flying .home-shell{opacity:.12;pointer-events:none}
-.home.flying .space-controls{color:white}
-.home.flying .space-controls button{color:var(--cyan)}
+
 .content-section{padding:82px 0;border-bottom:1px solid var(--line)}
 .section-command{font:14px/1.6 var(--mono);color:#b8b8b8;margin-bottom:12px}
 .content-section h2{font-size:42px;line-height:1.12;letter-spacing:-.042em;margin:0 0 34px;font-weight:600}
@@ -136,5 +134,35 @@ footer a{color:var(--cyan)}
 .lightbox button{position:absolute;right:18px;top:18px;background:#000;color:var(--cyan);padding:7px 10px;z-index:51}
 [hidden]{display:none!important}
 @media(max-width:980px){.home-shell{gap:35px;grid-template-columns:minmax(0,1fr) 250px;padding:75px 26px 90px}.portrait{max-width:250px}.wrap{padding-inline:26px}.terminal{font-size:13px}.identity h1{font-size:42px}.bio,.dir-links{font-size:14px}.job{font-size:15px}.project-row{gap:38px}.about-columns{gap:35px}.detail-body{gap:35px}.lab-grid{gap:19px}}
-@media(max-width:700px){.home{min-height:0;align-items:start}.home-shell{display:flex;flex-direction:column-reverse;gap:27px;padding:50px 21px 95px;align-items:stretch}.portrait{width:145px;max-width:145px;align-self:flex-end;margin-bottom:-4px}.portrait img{aspect-ratio:4/5;object-position:center 64%}.terminal{font-size:13px}.terminal-step{margin-bottom:22px}.identity h1{font-size:clamp(33px,8vw,49px);margin-top:10px}.job{font-size:15px}.location{font-size:13px}.dir-links{gap:9px 15px;line-height:1.7;font-size:14px}.bio{font-size:14px}.command-output{margin-top:9px}.space-controls{right:21px;left:21px;bottom:21px;font-size:11px}.home.flying .touch-controls:not([hidden]){display:flex;gap:9px;flex-basis:100%;justify-content:flex-end}.touch-controls button{border:1px solid #393939;padding:7px 13px;min-width:40px;touch-action:none;font-size:17px}.flight-hint{font-size:11px}.content-section{padding:51px 0}.wrap{padding-inline:21px}.content-section h2{font-size:34px;margin-bottom:23px}.section-intro{margin-top:-10px}.project-row{grid-template-columns:1fr;gap:20px;padding:24px 0}.project-row h3{font-size:27px}.project-aside{padding-top:0}.project-aside p:last-child{font-size:13px}.evidence{display:flex;flex-wrap:wrap;gap:18px}.evidence>div{display:block;margin:0;flex:1;min-width:100px}.evidence dt{font-size:23px;margin-bottom:4px}.evidence dd{font-size:12px}.lab-grid{grid-template-columns:1fr;gap:32px}.lab-image-link{max-width:480px}.lab-item h3{font-size:23px}.about-columns{grid-template-columns:1fr;gap:25px}.skills-list>div{grid-template-columns:115px 1fr;gap:12px}.skills-list dt{font-size:12px}.skills-list dd{font-size:14px}.contact-links{display:flex;flex-direction:column;align-items:flex-start;gap:12px;overflow-wrap:anywhere}.header-inner{padding-block:15px}.nav{gap:12px;font-size:12px}.detail-hero{padding:32px 0}.detail-hero h1{font-size:42px;overflow-wrap:anywhere}.detail-lead{font-size:17px}.detail-body{display:block;padding-top:30px;padding-bottom:40px}.detail-sidebar{border-left:none;border-top:1px solid var(--line);padding:25px 0 0}.detail-content h2{font-size:24px}.detail-panel{margin-bottom:18px}.gallery{gap:8px}.lightbox{padding:9px}}
+@media(max-width:700px){.home{min-height:0;align-items:start}.home-shell{display:flex;flex-direction:column-reverse;gap:27px;padding:50px 21px 95px;align-items:stretch}.portrait{width:145px;max-width:145px;align-self:flex-end;margin-bottom:-4px}.portrait img{aspect-ratio:4/5;object-position:center 64%}.terminal{font-size:13px}.terminal-step{margin-bottom:22px}.identity h1{font-size:clamp(33px,8vw,49px);margin-top:10px}.job{font-size:15px}.location{font-size:13px}.dir-links{gap:9px 15px;line-height:1.7;font-size:14px}.bio{font-size:14px}.command-output{margin-top:9px}.space-controls{right:21px;left:21px;bottom:21px;font-size:11px}.touch-controls button{border:1px solid #393939;padding:7px 13px;min-width:40px;touch-action:none;font-size:17px}.flight-hint{font-size:11px}.content-section{padding:51px 0}.wrap{padding-inline:21px}.content-section h2{font-size:34px;margin-bottom:23px}.section-intro{margin-top:-10px}.project-row{grid-template-columns:1fr;gap:20px;padding:24px 0}.project-row h3{font-size:27px}.project-aside{padding-top:0}.project-aside p:last-child{font-size:13px}.evidence{display:flex;flex-wrap:wrap;gap:18px}.evidence>div{display:block;margin:0;flex:1;min-width:100px}.evidence dt{font-size:23px;margin-bottom:4px}.evidence dd{font-size:12px}.lab-grid{grid-template-columns:1fr;gap:32px}.lab-image-link{max-width:480px}.lab-item h3{font-size:23px}.about-columns{grid-template-columns:1fr;gap:25px}.skills-list>div{grid-template-columns:115px 1fr;gap:12px}.skills-list dt{font-size:12px}.skills-list dd{font-size:14px}.contact-links{display:flex;flex-direction:column;align-items:flex-start;gap:12px;overflow-wrap:anywhere}.header-inner{padding-block:15px}.nav{gap:12px;font-size:12px}.detail-hero{padding:32px 0}.detail-hero h1{font-size:42px;overflow-wrap:anywhere}.detail-lead{font-size:17px}.detail-body{display:block;padding-top:30px;padding-bottom:40px}.detail-sidebar{border-left:none;border-top:1px solid var(--line);padding:25px 0 0}.detail-content h2{font-size:24px}.detail-panel{margin-bottom:18px}.gallery{gap:8px}.lightbox{padding:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.block-cursor{animation:none}.terminal,.home-shell{transition:none}}
+
+/* The modal keeps the document in place and makes portfolio links inert during play. */
+html:has(#arcade[open]){overflow:hidden}
+#arcade{position:fixed;inset:0;margin:0;padding:8px max(12px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-bottom));width:100%;height:100dvh;max-width:none;max-height:none;border:0;background:#000;color:white;font: bold clamp(12px,1.3vw,18px) var(--mono);user-select:none;touch-action:none}
+#arcade[open]{display:flex;flex-direction:column;animation:enter-game .28s ease-out}
+#arcade::backdrop{background:transparent}
+@keyframes enter-game{from{opacity:0}to{opacity:1}}
+.game-hud,.game-actions{display:flex;align-items:center;gap:16px}
+.game-hud{justify-content:space-between;min-height:30px;gap:4px}
+#score{color:lime}
+#lives{color:#ff4242}
+#level{color:#538bff}
+#best{color:var(--cyan)}
+.arena{position:relative;flex:1;min-height:0}
+#playfield{position:absolute;width:100%;height:100%;image-rendering:pixelated}
+#game-message{position:absolute;inset:0;display:grid;place-content:center;font-size:clamp(24px,5vw,52px);text-shadow:2px 2px black;pointer-events:none}
+#game-message:not(:empty){background:#000b}
+.game-actions{justify-content:center;font:13px var(--mono);color:#aaa}
+#arcade button{font:inherit;background:none;border:0;padding:10px;color:var(--cyan);touch-action:none}
+#arcade button:active{color:white}
+#arcade button:disabled{color:#666}
+@media(max-width:800px),(any-pointer:coarse){
+ .game-actions span{display:none}
+ .game-actions{justify-content:space-evenly}
+ #arcade .touch-controls{display:flex;gap:6px;justify-content:space-between}
+ #arcade .touch-controls button{border:1px solid #444;font-size:20px;min-width:44px;min-height:48px;flex:1}
+ #arcade [data-key=fire]{margin-left:4vw;font-size:16px;color:white}
+}
+@media(max-width:350px){.game-hud{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#arcade[open]{animation:none}}
