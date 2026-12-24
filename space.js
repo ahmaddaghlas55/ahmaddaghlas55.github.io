@@ -183,7 +183,7 @@ function hit(obj,rock){
 function fire(){
   if(cooldown>0||mode!=='playing')return;
   const x=Math.sin(ship.angle),y=-Math.cos(ship.angle);
-  shots.push({x:wrap(ship.x+9*x,w),y:wrap(ship.y+9*y,h),dx:ship.dx+180*x,dy:ship.dy+180*y,life:4});
+  shots.push({x:ship.x+9*x,y:ship.y+9*y,dx:180*x,dy:180*y});
   cooldown=.19;
 }
 function destroy(index){
@@ -211,11 +211,15 @@ function step(dt){
   for(const rock of targets){move(rock,dt);rock.angle+=.5*dt;}
   for(let i=shots.length-1;i>=0;i--){
     const b=shots[i];
-    move(b,dt);
+    b.x+=b.dx*dt;
+    b.y+=b.dy*dt;
+    if(b.x<0||b.x>=w||b.y<0||b.y>=h){
+      shots.splice(i,1);
+      continue;
+    }
     const index=targets.findIndex(r=>hit(b,r));
     if(index>=0)destroy(index);
-    b.life-=dt;
-    if(index>=0||b.life<=0)shots.splice(i,1);
+    if(index>=0)shots.splice(i,1);
   }
   if(!targets.length){
     award(1000);
