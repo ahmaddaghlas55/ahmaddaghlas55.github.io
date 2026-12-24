@@ -140,10 +140,45 @@ function move(obj,dt){
   obj.x=wrap(obj.x+obj.dx*dt,w);
   obj.y=wrap(obj.y+obj.dy*dt,h);
 }
-// Use the closest wrapped copy for both drawing and hit detection.
+// Test the same rotated vertices as the renderer, in the nearest wrapped copy.
+function vertices(model,x,y,angle,size){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  return model.map(([u,v])=>[x+(u*c-v*s)*size,y+(u*s+v*c)*size]);
+}
+function inside([x,y],polygon){
+  let result=false;
+  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+    const [ax,ay]=polygon[i],[bx,by]=polygon[j];
+    if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)result=!result;
+  }
+  return result;
+}
+function distanceToEdge([x,y],[ax,ay],[bx,by]){
+  const dx=bx-ax,dy=by-ay;
+  const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));
+  return Math.hypot(x-ax-t*dx,y-ay-t*dy);
+}
 function hit(obj,rock){
-  const x=Math.abs(obj.x-rock.x),y=Math.abs(obj.y-rock.y);
-  return Math.hypot(Math.min(x,w-x),Math.min(y,h-y))<=rock.r;
+  const x=wrap(rock.x-obj.x+w/2,w)-w/2;
+  const y=wrap(rock.y-obj.y+h/2,h)-h/2;
+  const isShip=obj===ship;
+  if(Math.hypot(x,y)>rock.r*1.2+(isShip?6:1))return false;
+  const polygon=vertices(asteroidModel,x,y,rock.angle||0,rock.r);
+  if(inside([0,0],polygon))return true;
+  const hull=isShip?vertices(shipModel,0,0,ship.angle,1):[[0,0]];
+  // Check rock vertices as well as ship vertices
+  // against the hull for grazing contact along a wing.
+  if(isShip&&hull.some(p=>inside(p,polygon)))return true;
+  return polygon.some((a,i)=>{
+    const b=polygon[(i+1)%polygon.length];
+    if(!isShip)return distanceToEdge([0,0],a,b)<=.8;
+    return inside(a,hull)||hull.some((p,j)=>{
+      const q=hull[(j+1)%hull.length];
+      const side=([u,v],[m,n],[r,s])=>(m-u)*(s-v)-(n-v)*(r-u);
+      return distanceToEdge(p,a,b)<=.8||distanceToEdge(a,p,q)<=.8||
+        (side(a,b,p)*side(a,b,q)<0&&side(p,q,a)*side(p,q,b)<0);
+    });
+  });
 }
 function fire(){
   if(cooldown>0||mode!=='playing')return;
